@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Form Pengajuan Domain Ticketing Amanah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --surface:#ffffff; --surface2:#f4f8f6; --ink:#14231f; --muted:#5b6f68;
+  --line:#d8e2dd; --teal:#0b6b57; --teal-dark:#084f40; --teal-soft:#e0f0ea;
+  --amber:#9a6a0d; --amber-soft:#fdf0d3; --danger:#b42318; --danger-soft:#fef0ee;
+  --ok:#067647; --ok-soft:#e6f4ec; --shadow:0 18px 45px rgba(8,60,48,.10); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1513; --surface:#16211e; --surface2:#1b2925; --ink:#edf5f1; --muted:#a7bab2;
+    --line:#2a3d37; --teal:#3ec9a7; --teal-dark:#7ce3c6; --teal-soft:#173b31;
+    --amber:#e9b44c; --amber-soft:#3a2d10; --danger:#ff9a8a; --danger-soft:#3d1c17;
+    --ok:#5fd69a; --ok-soft:#123527; --shadow:0 18px 45px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 130px}
+
+/* Header */
+.hero{background:var(--teal-dark);color:#fff;border-radius:24px;padding:30px 32px;position:relative;overflow:hidden}
+@media(prefers-color-scheme:dark){.hero{background:#0a2e26}}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+  border:46px solid rgba(255,255,255,.08)}
+.hero .tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+  padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.02em;position:relative;z-index:1}
+.hero h1{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.08;margin:16px 0 10px;max-width:640px;position:relative;z-index:1}
+.hero p{margin:0;max-width:620px;color:rgba(255,255,255,.88);line-height:1.65;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;position:relative;z-index:1;font-size:.9rem}
+.hero-meta b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65);margin-bottom:2px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:22px;margin-top:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.form-card{padding:8px 28px 24px}
+section.block{padding:24px 0 6px;border-bottom:1px solid var(--line)}
+section.block:last-of-type{border-bottom:none}
+.block-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);
+  display:grid;place-items:center;font-weight:800}
+.block-head h2{margin:2px 0 3px;font-size:1.12rem}
+.block-head p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.field.full{grid-column:1/-1}
+label{font-weight:700;font-size:.9rem}
+label .req,.req{color:var(--danger)}
+.hint{font-size:.82rem;color:var(--muted);line-height:1.5}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--surface);outline:none;transition:border-color .15s, box-shadow .15s}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger)}
+.err{display:none;color:var(--danger);font-size:.83rem;font-weight:600}
+.err.show{display:block}
+
+.domain-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px}
+.domain-preview{margin-top:2px;background:var(--surface2);border:1px dashed var(--line);border-radius:12px;
+  padding:12px 14px;font-size:.95rem;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.domain-preview strong{color:var(--teal-dark);word-break:break-all}
+.status{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--amber-soft);color:var(--amber)}
+.status.ok{background:var(--teal-soft);color:var(--ok)}
+.status.bad{background:var(--danger-soft);color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--surface);font-weight:600;font-size:.88rem}
+.chip:hover,.chip.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.seg label{border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font-weight:600;
+  display:flex;gap:10px;align-items:flex-start;line-height:1.45;min-height:52px}
+.seg label small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+.seg input{width:20px;height:20px;min-height:20px;flex:0 0 20px;margin-top:2px;accent-color:var(--teal)}
+.seg label:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);
+  border-radius:14px;padding:16px;cursor:pointer;line-height:1.6;font-weight:500;font-size:.93rem}
+.check input{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--teal)}
+
+.form-foot{display:flex;justify-content:flex-end;padding:6px 0 2px}
+.reset-btn{min-height:40px;padding:8px 14px;border:none;background:transparent;color:var(--muted);
+  font-weight:700;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+
+/* Preview */
+.preview-card{position:sticky;top:20px;overflow:hidden}
+.preview-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.preview-head h2{margin:0;font-size:1rem}
+.preview-head span{font-size:.8rem;color:var(--muted);font-weight:600}
+.doc{padding:26px 26px 30px;font-size:.92rem;line-height:1.7}
+.doc .kop{text-align:center;border-bottom:3px double var(--line);padding-bottom:14px;margin-bottom:18px}
+.doc .kop b{font-family:"Source Serif 4",Georgia,serif;font-size:1.15rem;letter-spacing:.02em}
+.doc .kop div{color:var(--muted);font-size:.83rem}
+.doc h3{text-align:center;margin:0 0 4px;font-size:1rem;text-transform:uppercase;letter-spacing:.06em}
+.doc .sub{text-align:center;color:var(--muted);font-size:.84rem;margin-bottom:18px}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0}
+.doc td{padding:7px 8px;vertical-align:top;border-bottom:1px solid var(--line)}
+.doc td:first-child{width:42%;color:var(--muted);font-weight:600}
+.doc td:last-child{font-weight:600;word-break:break-word}
+.doc .empty{color:var(--muted);font-weight:500;font-style:italic}
+.sign{margin-top:26px;display:flex;justify-content:flex-end}
+.sign div{text-align:center;min-width:180px}
+.sign .space{height:64px}
+.sign .name{border-top:1px solid var(--ink);padding-top:6px;font-weight:700}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:0 22px 18px}
+.progress i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .3s}
+.progress-label{padding:16px 22px 8px;font-size:.83rem;color:var(--muted);font-weight:600}
+
+/* Banners */
+.banner{display:none;margin:18px 0 0;border-radius:14px;padding:16px 18px;line-height:1.6;font-size:.94rem}
+.banner.show{display:block}
+.banner.error{background:var(--danger-soft);color:var(--danger);font-weight:600}
+.banner.success{background:var(--ok-soft);color:var(--ok);border:1.5px solid var(--ok)}
+.banner.success strong{display:block;font-size:1.05rem;margin-bottom:4px}
+
+/* Actions */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.actions-inner{max-width:1180px;margin:0 auto;display:flex;gap:10px}
+.btn{min-height:52px;padding:12px 20px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--surface);font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{flex:0 0 auto}
+.btn.primary{flex:1.4;background:var(--teal);border-color:var(--teal);color:#fff}
+@media(prefers-color-scheme:dark){.btn.primary{color:#06231c}}
+.btn.primary:hover:not(:disabled){background:var(--teal-dark)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);
+  border-top-color:#fff;animation:spin .7s linear infinite;flex:0 0 auto}
+@media(prefers-color-scheme:dark){.spinner{border-color:rgba(6,35,28,.3);border-top-color:#06231c}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,16px);z-index:30;opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;font-size:.92rem;
+  box-shadow:var(--shadow);transition:.25s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .preview-card{position:static}
+}
+@media(max-width:640px){
+  .wrap{padding:16px 14px 180px}
+  .hero{padding:24px 20px;border-radius:20px}
+  .form-card{padding:4px 18px 20px}
+  .grid{grid-template-columns:1fr;gap:0}
+  .seg{grid-template-columns:1fr}
+  .domain-row{grid-template-columns:minmax(0,1fr) 118px}
+  .doc{padding:22px 18px 26px}
+  .actions-inner{flex-wrap:wrap}
+  .btn.primary{order:-1;flex:1 1 100%}
+  .actions-inner .btn:not(.primary){flex:1;padding:12px 10px;font-size:.9rem}
+  .toast{bottom:150px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.spinner{animation-duration:1.6s}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <span class="tag">Pengajuan Domain</span>
+    <h1>Domain untuk Aplikasi Ticketing Amanah</h1>
+    <p>Isi form di bawah ini, periksa pratinjau suratnya, lalu tekan <b>Kirim Pengajuan</b>. Pengajuan Anda akan langsung terkirim ke pengelola untuk diproses.</p>
+    <div class="hero-meta">
+      <div><b>Aplikasi</b>Ticketing Amanah</div>
+      <div><b>Penanggung jawab</b>Bu Tya</div>
+      <div><b>Tanggal</b><span id="todayLabel">—</span></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <form class="card form-card" id="form" novalidate>
+      <div class="banner error" id="alert" role="alert"></div>
+      <div class="banner success" id="successBanner" role="status" aria-live="polite"></div>
+      <div class="banner error" id="submitError" role="alert"></div>
+
+      <section class="block">
+        <div class="block-head"><span class="num">1</span>
+          <div><h2>Data Pemohon</h2><p>Pihak yang mengajukan dan bertanggung jawab atas domain ini.</p></div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="nama">Nama pemohon <span class="req">*</span></label>
+            <input id="nama" name="nama" value="Bu Tya" autocomplete="name" placeholder="Nama lengkap">
+            <span class="err" data-err="nama">Nama pemohon wajib diisi.</span>
+          </div>
+          <div class="field">
+            <label for="jabatan">Jabatan / peran</label>
+            <input id="jabatan" name="jabatan" placeholder="Mis. Penanggung jawab Ticketing Amanah">
+          </div>
+          <div class="field">
+            <label for="instansi">Instansi / unit</label>
+            <input id="instansi" name="instansi" placeholder="Nama lembaga atau unit kerja">
+          </div>
+          <div class="field">
+            <label for="wa">No. WhatsApp aktif <span class="req">*</span></label>
+            <input id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
+            <span class="err" data-err="wa">Isi nomor WhatsApp yang valid (9–15 digit).</span>
+          </div>
+          <div class="field full">
+            <label for="email">Email aktif <span class="req">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com">
+            <span class="hint">Dipakai untuk pemberitahuan status pendaftaran dan perpanjangan domain.</span>
+            <span class="err" data-err="email">Format email belum benar.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><span class="num">2</span>
+          <div><h2>Domain yang Diajukan</h2><p>Tulis nama domain utama beserta dua pilihan cadangan, untuk berjaga-jaga bila nama utama sudah dipakai pihak lain.</p></div>
+        </div>
+
+        <div class="field">
+          <label>Jenis pengajuan <span class="req">*</span></label>
+          <div class="seg" role="radiogroup" aria-label="Jenis pengajuan">
+            <label><input type="radio" name="jenis" value="Domain baru" checked><span>Domain baru<small>Pendaftaran pertama kali</small></span></label>
+            <label><input type="radio" name="jenis" value="Perpanjangan domain"><span>Perpanjangan<small>Domain sudah terdaftar</small></span></label>
+            <label><input type="radio" name="jenis" value="Subdomain"><span>Subdomain<small>Di bawah domain instansi</small></span></label>
+            <label><input type="radio" name="jenis" value="Perubahan domain"><span>Perubahan<small>Ganti nama / data domain</small></span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="domain">Nama domain utama <span class="req">*</span></label>
+          <div class="domain-row">
+            <input id="domain" name="domain" value="ticketingamanah" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ticketingamanah">
+            <select id="ekstensi" name="ekstensi" aria-label="Ekstensi domain">
+              <option>.id</option><option>.co.id</option><option>.com</option>
+              <option>.sch.id</option><option>.or.id</option><option>.my.id</option><option>.net</option>
+            </select>
+          </div>
+          <div class="domain-preview"><span>Alamat yang diajukan:</span><strong id="domainPreview">ticketingamanah.id</strong>
+            <span class="status" id="domainStatus">Format diperiksa di sini</span></div>
+          <span class="hint">Hanya huruf, angka, dan tanda hubung (-). Ketersediaan nama tetap perlu dicek ke registrar saat pendaftaran.</span>
+          <span class="err" data-err="domain">Nama domain belum valid: 3–63 karakter, huruf/angka/tanda hubung, tidak diawali atau diakhiri tanda hubung.</span>
+          <div class="chips" aria-label="Usulan nama domain">
+            <button type="button" class="chip" data-suggest="ticketingamanah">ticketingamanah</button>
+            <button type="button" class="chip" data-suggest="tiketamanah">tiketamanah</button>
+            <button type="button" class="chip" data-suggest="amanah-ticketing">amanah-ticketing</button>
+            <button type="button" class="chip" data-suggest="ticketamanah">ticketamanah</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="alt1">Pilihan cadangan 1</label>
+            <input id="alt1" name="alt1" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="tiketamanah.id">
+          </div>
+          <div class="field">
+            <label for="alt2">Pilihan cadangan 2</label>
+            <input id="alt2" name="alt2" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="amanah-ticketing.id">
+          </div>
+          <div class="field">
+            <label for="durasi">Durasi pendaftaran</label>
+            <select id="durasi" name="durasi">
+              <option>1 tahun</option><option selected>2 tahun</option><option>3 tahun</option><option>5 tahun</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tanggal">Dibutuhkan mulai tanggal</label>
+            <input id="tanggal" name="tanggal" type="date">
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><span class="num">3</span>
+          <div><h2>Keperluan &amp; Teknis</h2><p>Jelaskan singkat kegunaan aplikasinya agar pengajuan mudah diproses.</p></div>
+        </div>
+        <div class="grid">
+          <div class="field full">
+            <label for="tujuan">Tujuan penggunaan <span class="req">*</span></label>
+            <textarea id="tujuan" name="tujuan" placeholder="Mis. Domain ini digunakan untuk aplikasi Ticketing Amanah sebagai alamat resmi pemesanan dan pengelolaan tiket…"></textarea>
+            <span class="err" data-err="tujuan">Tujuan penggunaan wajib diisi (minimal 20 karakter).</span>
+          </div>
+          <div class="field">
+            <label for="hosting">Status hosting / server</label>
+            <select id="hosting" name="hosting">
+              <option>Belum ada — mohon dibantu</option>
+              <option>Sudah ada hosting</option>
+              <option>Sudah ada server sendiri (VPS)</option>
+              <option>Menggunakan layanan cloud</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="teknis">Alamat IP / nameserver (jika ada)</label>
+            <input id="teknis" name="teknis" autocapitalize="none" autocomplete="off" placeholder="Mis. ns1.contoh.id">
+          </div>
+          <div class="field full">
+            <label for="catatan">Catatan tambahan</label>
+            <textarea id="catatan" name="catatan" style="min-height:72px" placeholder="Hal lain yang perlu diketahui pengelola domain (opsional)"></textarea>
+          </div>
+          <div class="field full">
+            <label class="check">
+              <input type="checkbox" id="setuju" name="setuju">
+              <span>Saya menyatakan data di atas benar dan domain ini akan digunakan untuk keperluan Aplikasi Ticketing Amanah sesuai ketentuan yang berlaku. <span class="req">*</span></span>
+            </label>
+            <span class="err" data-err="setuju">Pernyataan ini perlu dicentang sebelum pengajuan dikirim.</span>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="reset-btn" id="resetBtn" type="button">Atur ulang form</button>
+        </div>
+      </section>
+    </form>
+
+    <aside class="card preview-card" aria-label="Pratinjau surat pengajuan">
+      <div class="preview-head"><h2>Pratinjau Pengajuan</h2><span id="draftCode">Draf</span></div>
+      <div class="progress-label" id="progressLabel">Kelengkapan form: 0%</div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="doc" id="doc"></div>
+    </aside>
+  </div>
+</main>
+
+<div class="actions">
+  <div class="actions-inner">
+    <button class="btn" id="copyBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Salin ringkasan
+    </button>
+    <button class="btn" id="downloadBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Unduh .txt
+    </button>
+    <button class="btn primary" id="submitBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <span id="submitLabel">Kirim Pengajuan</span>
+    </button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzblaNQtDpvz2OBnswlgaEbjE16mDzPZeBFt6i9NXLilyHRZdzLEOEou3pLyERifpgyUg/exec";
+  var $ = function(id){ return document.getElementById(id); };
+  var fields = ["nama","jabatan","instansi","wa","email","domain","ekstensi","alt1","alt2","durasi","tanggal","tujuan","hosting","teknis","catatan"];
+  var today = new Date();
+  var fmtDate = function(d){
+    return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  };
+  $("todayLabel").textContent = fmtDate(today);
+  var pad = function(n){ return String(n).padStart(2,"0"); };
+  $("tanggal").value = today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+  var draftCode = "DRAF-TA-"+today.getFullYear()+pad(today.getMonth()+1)+pad(today.getDate());
+  $("draftCode").textContent = draftCode;
+
+  var sending = false;
+  var submitted = false;
+
+  function val(id){ return ($(id).value||"").trim(); }
+  function jenis(){
+    var r = document.querySelector('input[name="jenis"]:checked');
+    return r ? r.value : "";
+  }
+  function domainName(){
+    return val("domain").toLowerCase().replace(/\s+/g,"");
+  }
+  function fullDomain(){
+    var d = domainName();
+    return d ? d + $("ekstensi").value : "";
+  }
+  function domainValid(d){
+    return /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/.test(d) && d.indexOf("--")<0;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function show(v){
+    return v ? esc(v) : '<span class="empty">belum diisi</span>';
+  }
+  function tanggalText(){
+    var t = val("tanggal");
+    if(!t) return "";
+    var p = t.split("-");
+    return fmtDate(new Date(+p[0], +p[1]-1, +p[2]));
+  }
+  // Waktu sekarang di zona Asia/Jakarta, format yyyy-MM-dd HH:mm:ss
+  function nowJakarta(){
+    var parts = new Intl.DateTimeFormat("en-GB",{
+      timeZone:"Asia/Jakarta", year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+    }).formatToParts(new Date());
+    var m = {};
+    parts.forEach(function(p){ m[p.type] = p.value; });
+    return m.year+"-"+m.month+"-"+m.day+" "+m.hour+":"+m.minute+":"+m.second;
+  }
+
+  function render(){
+    var fd = fullDomain();
+    $("domainPreview").textContent = fd || "—";
+    var st = $("domainStatus"), d = domainName();
+    if(!d){ st.textContent="Belum diisi"; st.className="status bad"; }
+    else if(domainValid(d)){ st.textContent="Format valid"; st.className="status ok"; }
+    else { st.textContent="Format belum valid"; st.className="status bad"; }
+
+    document.querySelectorAll(".chip").forEach(function(c){
+      c.classList.toggle("active", c.getAttribute("data-suggest")===d);
+    });
+
+    var rows = [
+      ["Nama pemohon", val("nama")],
+      ["Jabatan / peran", val("jabatan")],
+      ["Instansi / unit", val("instansi")],
+      ["No. WhatsApp", val("wa")],
+      ["Email", val("email")],
+      ["Nama aplikasi", "Ticketing Amanah"],
+      ["Jenis pengajuan", jenis()],
+      ["Domain utama", fd],
+      ["Pilihan cadangan 1", val("alt1").toLowerCase()],
+      ["Pilihan cadangan 2", val("alt2").toLowerCase()],
+      ["Durasi pendaftaran", val("durasi")],
+      ["Dibutuhkan mulai", tanggalText()],
+      ["Status hosting", val("hosting")],
+      ["IP / nameserver", val("teknis")]
+    ];
+    var html = '<div class="kop"><b>APLIKASI TICKETING AMANAH</b><div>Form Pengajuan Domain</div></div>'
+      + '<h3>Surat Pengajuan Domain</h3>'
+      + '<div class="sub">'+esc(draftCode)+' &middot; '+esc(fmtDate(today))+'</div>'
+      + '<p>Dengan hormat, saya mengajukan permohonan '+esc(jenis().toLowerCase())+
+        ' untuk Aplikasi <b>Ticketing Amanah</b> dengan rincian sebagai berikut:</p><table>';
+    rows.forEach(function(r){
+      html += "<tr><td>"+esc(r[0])+"</td><td>"+show(r[1])+"</td></tr>";
+    });
+    html += "</table>"
+      + "<p><b>Tujuan penggunaan:</b><br>"+show(val("tujuan"))+"</p>";
+    if(val("catatan")) html += "<p><b>Catatan:</b><br>"+esc(val("catatan"))+"</p>";
+    html += "<p>Demikian pengajuan ini saya sampaikan. Atas perhatian dan bantuannya, saya ucapkan terima kasih.</p>"
+      + '<div class="sign"><div>Hormat saya,<div class="space"></div><div class="name">'
+      + show(val("nama")) + "</div></div></div>";
+    $("doc").innerHTML = html;
+
+    var required = [val("nama").length>1, /^[+\d][\d\s-]{8,17}$/.test(val("wa")),
+      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")), domainValid(d),
+      val("tujuan").length>=20, $("setuju").checked];
+    var done = required.filter(Boolean).length;
+    var pct = Math.round(done/required.length*100);
+    $("progressBar").style.width = pct+"%";
+    $("progressLabel").textContent = "Kelengkapan form: "+pct+"% ("+done+" dari "+required.length+" isian wajib)";
+    return required;
+  }
+
+  function validate(scroll){
+    var checks = {
+      nama: val("nama").length>1,
+      wa: /^[+\d][\d\s-]{8,17}$/.test(val("wa")) && val("wa").replace(/\D/g,"").length>=9 && val("wa").replace(/\D/g,"").length<=15,
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")),
+      domain: domainValid(domainName()),
+      tujuan: val("tujuan").length>=20,
+      setuju: $("setuju").checked
+    };
+    var firstBad = null;
+    Object.keys(checks).forEach(function(k){
+      var err = document.querySelector('[data-err="'+k+'"]');
+      if(err) err.classList.toggle("show", !checks[k]);
+      var input = $(k);
+      if(input && input.type!=="checkbox") input.setAttribute("aria-invalid", String(!checks[k]));
+      if(!checks[k] && !firstBad) firstBad = input;
+    });
+    var ok = Object.keys(checks).every(function(k){ return checks[k]; });
+    $("alert").className = "banner error" + (ok ? "" : " show");
+    if(!ok){
+      $("alert").textContent = "Masih ada isian wajib yang belum lengkap atau belum valid. Periksa bagian yang ditandai merah di bawah ini.";
+      if(scroll && firstBad){
+        firstBad.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){ firstBad.focus({preventScroll:true}); }, 350);
+      }
+    }
+    return ok;
+  }
+
+  function summaryText(){
+    var lines = [
+      "FORM PENGAJUAN DOMAIN — APLIKASI TICKETING AMANAH",
+      draftCode+" | "+fmtDate(today),
+      "",
+      "DATA PEMOHON",
+      "Nama pemohon      : "+val("nama"),
+      "Jabatan / peran   : "+(val("jabatan")||"-"),
+      "Instansi / unit   : "+(val("instansi")||"-"),
+      "No. WhatsApp      : "+val("wa"),
+      "Email             : "+val("email"),
+      "",
+      "DOMAIN YANG DIAJUKAN",
+      "Nama aplikasi     : Ticketing Amanah",
+      "Jenis pengajuan   : "+jenis(),
+      "Domain utama      : "+fullDomain(),
+      "Pilihan cadangan 1: "+(val("alt1").toLowerCase()||"-"),
+      "Pilihan cadangan 2: "+(val("alt2").toLowerCase()||"-"),
+      "Durasi pendaftaran: "+val("durasi"),
+      "Dibutuhkan mulai  : "+(tanggalText()||"-"),
+      "",
+      "KEPERLUAN & TEKNIS",
+      "Tujuan penggunaan : "+val("tujuan"),
+      "Status hosting    : "+val("hosting"),
+      "IP / nameserver   : "+(val("teknis")||"-"),
+      "Catatan tambahan  : "+(val("catatan")||"-"),
+      "",
+      "Pernyataan: Saya menyatakan data di atas benar dan domain ini akan digunakan untuk keperluan Aplikasi Ticketing Amanah sesuai ketentuan yang berlaku.",
+      "",
+      "Hormat saya,",
+      "",
+      "",
+      val("nama")
+    ];
+    return lines.join("\n");
+  }
+
+  // Kunci data harus sama persis dengan nama kolom Sheet.
+  function payloadData(){
+    return {
+      "Tanggal Kirim": nowJakarta(),
+      "Nama pemohon": val("nama"),
+      "Jabatan / peran": val("jabatan"),
+      "Instansi / unit": val("instansi"),
+      "No. WhatsApp": val("wa"),
+      "Email": val("email"),
+      "Jenis pengajuan": jenis(),
+      "Nama domain utama": domainName(),
+      "Ekstensi": $("ekstensi").value,
+      "Pilihan cadangan 1": val("alt1").toLowerCase(),
+      "Pilihan cadangan 2": val("alt2").toLowerCase(),
+      "Durasi pendaftaran": val("durasi"),
+      "Dibutuhkan mulai tanggal": val("tanggal"),
+      "Tujuan penggunaan": val("tujuan"),
+      "Status hosting / server": val("hosting"),
+      "Alamat IP / nameserver": val("teknis"),
+      "Catatan tambahan": val("catatan")
+    };
+  }
+
+  var toastTimer;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+  }
+
+  function setSubmitState(state){
+    var btn = $("submitBtn"), label = $("submitLabel");
+    var spinner = btn.querySelector(".spinner");
+    if(spinner) spinner.remove();
+    if(state === "sending"){
+      btn.disabled = true;
+      label.textContent = "Mengirim…";
+      var s = document.createElement("span");
+      s.className = "spinner"; s.setAttribute("aria-hidden","true");
+      btn.insertBefore(s, label);
+    } else if(state === "sent"){
+      btn.disabled = true;
+      label.textContent = "Pengajuan Terkirim ✓";
+    } else {
+      btn.disabled = false;
+      label.textContent = "Kirim Pengajuan";
+    }
+  }
+
+  function onEdited(){
+    render();
+    // Setelah pernah gagal validasi, perbarui tanda merah secara langsung
+    // begitu isian diperbaiki.
+    if($("alert").classList.contains("show")) validate(false);
+    if(submitted && !sending){
+      submitted = false;
+      $("successBanner").className = "banner success";
+      setSubmitState("idle");
+    }
+  }
+
+  fields.forEach(function(id){
+    $(id).addEventListener("input", onEdited);
+    $(id).addEventListener("change", onEdited);
+  });
+  document.querySelectorAll('input[name="jenis"]').forEach(function(r){
+    r.addEventListener("change", onEdited);
+  });
+  $("setuju").addEventListener("change", onEdited);
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      $("domain").value = c.getAttribute("data-suggest");
+      onEdited(); $("domain").focus();
+    });
+  });
+
+  $("submitBtn").addEventListener("click", function(){
+    if(sending || submitted) return;
+    $("successBanner").className = "banner success";
+    $("submitError").className = "banner error";
+    if(!validate(true)) return;
+
+    sending = true;
+    setSubmitState("sending");
+
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 30000) : null;
+
+    // Body tetap JSON. Content-Type text/plain dipakai agar browser tidak
+    // mengirim preflight OPTIONS (Apps Script tidak menanganinya), sehingga
+    // POST biasa ini benar-benar sampai; isinya tetap dibaca sebagai JSON.
+    fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ form: "domain", data: payloadData() }),
+      signal: controller ? controller.signal : undefined
+    }).then(function(response){
+      if(timer) clearTimeout(timer);
+      if(response && response.type !== "opaque" && !response.ok){
+        throw new Error("HTTP " + response.status);
+      }
+      sending = false;
+      submitted = true;
+      setSubmitState("sent");
+      var banner = $("successBanner");
+      banner.innerHTML = "<strong>Pengajuan berhasil terkirim ✓</strong>"
+        + "Terima kasih, " + esc(val("nama")) + ". Pengajuan domain <b>" + esc(fullDomain())
+        + "</b> sudah kami terima dan akan diproses. Pengelola akan menghubungi Anda melalui WhatsApp "
+        + esc(val("wa")) + " bila ada yang perlu dilengkapi.";
+      banner.className = "banner success show";
+      banner.scrollIntoView({behavior:"smooth", block:"center"});
+      toast("Pengajuan berhasil terkirim ✓");
+    }).catch(function(){
+      if(timer) clearTimeout(timer);
+      sending = false;
+      setSubmitState("idle");
+      var banner = $("submitError");
+      banner.textContent = "Pengajuan belum berhasil terkirim. Periksa koneksi internet Anda, lalu tekan Kirim Pengajuan lagi. "
+        + "Sebagai cadangan, Anda juga bisa menekan Salin ringkasan atau Unduh .txt di bawah.";
+      banner.className = "banner error show";
+      banner.scrollIntoView({behavior:"smooth", block:"center"});
+      toast("Gagal mengirim — silakan coba lagi.");
+    });
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    if(!validate(true)) return;
+    var text = summaryText();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      var ok=false;
+      try{ ok=document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      toast(ok ? "Ringkasan pengajuan tersalin."
+               : "Gagal menyalin otomatis — gunakan tombol Unduh .txt.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast("Ringkasan pengajuan tersalin.");
+      }, fallback);
+    } else fallback();
+  });
+
+  $("downloadBtn").addEventListener("click", function(){
+    if(!validate(true)) return;
+    var blob = new Blob([summaryText()], {type:"text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "pengajuan-domain-"+fullDomain().replace(/\./g,"-")+".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("File pengajuan diunduh.");
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    $("form").reset();
+    $("nama").value = "Bu Tya";
+    $("domain").value = "ticketingamanah";
+    $("durasi").value = "2 tahun";
+    $("tanggal").value = today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+    document.querySelectorAll(".err").forEach(function(e){ e.classList.remove("show"); });
+    $("alert").className = "banner error";
+    $("successBanner").className = "banner success";
+    $("submitError").className = "banner error";
+    submitted = false;
+    setSubmitState("idle");
+    render();
+    toast("Form diatur ulang.");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

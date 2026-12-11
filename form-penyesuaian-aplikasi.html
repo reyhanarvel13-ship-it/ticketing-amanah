@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Form Penyesuaian Aplikasi Ticketing Amanah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f1; --surface:#ffffff; --surface-2:#f4f8f6; --ink:#14211d; --muted:#5b6b65;
+    --line:#d8e2dd; --brand:#0b5d4c; --brand-2:#084a3d; --brand-soft:#e2efe9;
+    --gold:#d99a26; --gold-soft:#fbf0d8; --danger:#b3261e; --danger-soft:#fdecea;
+    --ok:#0b5d4c; --ok-soft:#e2efe9; --input:#ffffff; --shadow:0 10px 30px rgba(11,60,48,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1513; --surface:#16201d; --surface-2:#1b2824; --ink:#eef5f2; --muted:#a7bab2;
+      --line:#2a3a35; --brand:#2ea583; --brand-2:#0b5d4c; --brand-soft:#17352c;
+      --gold:#e6b34d; --gold-soft:#332a14; --danger:#ff9d94; --danger-soft:#3a1d1a;
+      --ok:#5fd3ae; --ok-soft:#17352c; --input:#101a17; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+
+  /* Header */
+  header.hero{
+    background:linear-gradient(135deg,#0b5d4c 0%,#084a3d 62%,#06382e 100%);
+    color:#fff; border-bottom:4px solid var(--gold);
+  }
+  .hero-inner{max-width:1120px;margin:0 auto;padding:34px 16px 30px}
+  .hero .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;color:#ffe1a1;
+    border:1px solid rgba(255,225,161,.45);border-radius:999px;padding:5px 12px;margin-bottom:14px;
+  }
+  .hero h1{margin:0 0 10px;font-size:clamp(1.65rem,4.5vw,2.5rem);line-height:1.18;font-weight:800;letter-spacing:-.01em;max-width:22ch}
+  .hero p{margin:0;max-width:62ch;color:#d7e9e1;font-size:1rem}
+  .hero p strong{color:#fff}
+
+  /* Progress */
+  .progress-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;margin:-18px 0 20px;position:relative;z-index:2;
+  }
+  .progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .progress-top .label{font-weight:700}
+  .progress-top .pct{font-weight:800;color:var(--brand);font-size:1.15rem}
+  .bar{height:10px;background:var(--brand-soft);border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar > div{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--gold));border-radius:999px;transition:width .35s ease}
+  .progress-note{margin:8px 0 0;color:var(--muted);font-size:.88rem}
+  @media (prefers-reduced-motion: reduce){ .bar>div{transition:none} html{scroll-behavior:auto} }
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+  @media (max-width:900px){ .layout{grid-template-columns:minmax(0,1fr)} }
+
+  section.card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;margin-bottom:20px;
+  }
+  .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+  .sec-num{
+    flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:var(--brand);color:#fff;font-weight:800;font-size:1.05rem;
+  }
+  .sec-head h2{margin:2px 0 2px;font-size:1.22rem;line-height:1.3}
+  .sec-head p{margin:0;color:var(--muted);font-size:.92rem}
+  .sec-body{margin-top:16px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} }
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field.full{grid-column:1/-1}
+  label.flabel, legend.flabel{font-weight:700;font-size:.93rem}
+  .req{color:var(--danger);font-weight:800}
+  .hint{color:var(--muted);font-size:.85rem;margin:0}
+  input[type="text"],input[type="tel"],input[type="email"],input[type="url"],input[type="date"],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--input);color:var(--ink);
+    padding:11px 13px;font:inherit;font-size:.97rem;outline:none;
+  }
+  textarea{min-height:96px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger)}
+  .err{display:none;color:var(--danger);font-size:.86rem;font-weight:600;margin:0}
+  .field.invalid .err{display:block}
+  fieldset{border:0;margin:0;padding:0;min-width:0}
+  fieldset.invalid .err{display:block}
+
+  /* Choice chips / cards */
+  .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+  .choices.one{grid-template-columns:1fr}
+  @media (max-width:480px){ .choices{grid-template-columns:1fr} }
+  .choice{
+    display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 13px;cursor:pointer;background:var(--surface-2);min-height:48px;
+  }
+  .choice:hover{border-color:var(--brand)}
+  .choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
+  .choice .ct{font-weight:600;font-size:.94rem;line-height:1.4}
+  .choice .cd{display:block;color:var(--muted);font-weight:400;font-size:.85rem;margin-top:2px}
+  .choice:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+  .choice:focus-within{outline:3px solid var(--brand-soft);outline-offset:1px}
+
+  /* Category + detail */
+  .cat{border:1.5px solid var(--line);border-radius:14px;padding:6px 14px;margin-bottom:10px;background:var(--surface-2)}
+  .cat:has(> label input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .cat > label{display:flex;gap:11px;align-items:center;cursor:pointer;padding:10px 0;min-height:48px;font-weight:700}
+  .cat > label input{width:21px;height:21px;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
+  .cat .detail{display:none;padding:0 0 14px}
+  .cat.open .detail{display:block}
+  .cat .detail label{font-weight:600;font-size:.9rem;display:block;margin-bottom:6px}
+
+  /* Color rows */
+  .color-row{display:flex;gap:10px;align-items:stretch}
+  .color-row input[type="color"]{
+    width:56px;min-height:48px;padding:4px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--input);cursor:pointer;flex:0 0 auto;
+  }
+  .color-row input[type="text"]{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
+  .swatch-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;margin:0}
+  .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);display:inline-block;flex:0 0 auto}
+
+  /* Summary */
+  aside.summary{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;position:sticky;top:16px;
+  }
+  @media (max-width:900px){ aside.summary{position:static} }
+  aside.summary h2{margin:0 0 4px;font-size:1.12rem}
+  aside.summary .sub{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+  .sum-list{margin:0;display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding-right:4px}
+  @media (max-width:900px){ .sum-list{max-height:none} }
+  .sum-item{border-bottom:1px dashed var(--line);padding-bottom:8px}
+  .sum-item:last-child{border-bottom:0}
+  .sum-item dt{font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .sum-item dd{margin:2px 0 0;font-size:.93rem;white-space:pre-wrap;word-break:break-word}
+  .sum-empty{color:var(--muted);font-size:.92rem;margin:0}
+
+  /* Actions */
+  .actions{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-bottom:20px;
+  }
+  .actions h2{margin:0 0 6px;font-size:1.12rem}
+  .actions p{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap}
+  button.btn{
+    font:inherit;font-weight:700;border-radius:12px;border:1.5px solid var(--brand);
+    padding:13px 20px;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;gap:9px;justify-content:center;
+  }
+  button.btn.primary{background:var(--brand);color:#fff;flex:1 1 220px;font-size:1.02rem}
+  button.btn.primary:hover{background:var(--brand-2)}
+  button.btn.ghost{background:transparent;color:var(--brand)}
+  button.btn.ghost:hover{background:var(--brand-soft)}
+  button.btn:disabled{opacity:.6;cursor:not-allowed}
+  button.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+  button.sending .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .spinner{animation:none} }
+
+  .status{display:none;border-radius:14px;padding:16px 18px;margin-bottom:20px;border:1.5px solid}
+  .status.show{display:block}
+  .status.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+  .status.bad{background:var(--danger-soft);border-color:var(--danger);color:var(--ink)}
+  .status strong{display:block;font-size:1.05rem;margin-bottom:4px}
+  .status p{margin:0;font-size:.93rem}
+  footer{color:var(--muted);font-size:.86rem;text-align:center;padding:4px 8px 0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">Ticketing Amanah</span>
+    <h1>Form Penyesuaian Aplikasi</h1>
+    <p>Assalamu&rsquo;alaikum, <strong>Bu Tya</strong>. Silakan isi kebutuhan penyesuaian aplikasi Ticketing Amanah di bawah ini. Isian bertanda <strong>*</strong> wajib diisi. Setelah selesai, tekan <strong>Kirim pengajuan</strong> dan data akan langsung terkirim untuk diproses.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="progress-card" aria-label="Indikator kelengkapan isian">
+    <div class="progress-top">
+      <span class="label">Kelengkapan isian</span>
+      <span class="pct" id="pctText">0%</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div id="progressFill"></div>
+    </div>
+    <p class="progress-note" id="progressNote">Mulai isi formulir di bawah ini.</p>
+  </div>
+
+  <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+
+  <form id="mainForm" novalidate>
+  <div class="layout">
+    <div class="form-col">
+
+      <!-- 1. Data pemohon -->
+      <section class="card" aria-labelledby="h-seksi1">
+        <div class="sec-head">
+          <div class="sec-num" aria-hidden="true">1</div>
+          <div>
+            <h2 id="h-seksi1">Data pemohon</h2>
+            <p>Siapa yang mengajukan penyesuaian ini, dan bagaimana kami bisa menghubungi Anda.</p>
+          </div>
+        </div>
+        <div class="sec-body grid">
+          <div class="field" data-field="namaPemohon">
+            <label class="flabel" for="namaPemohon">Nama pemohon <span class="req">*</span></label>
+            <input type="text" id="namaPemohon" name="namaPemohon" value="Bu Tya" autocomplete="name" required>
+            <p class="err">Nama pemohon wajib diisi.</p>
+          </div>
+          <div class="field">
+            <label class="flabel" for="jabatan">Jabatan / peran</label>
+            <input type="text" id="jabatan" name="jabatan" value="Pemilik aplikasi">
+          </div>
+          <div class="field">
+            <label class="flabel" for="instansi">Instansi / usaha</label>
+            <input type="text" id="instansi" name="instansi" placeholder="Nama instansi, yayasan, atau usaha" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label class="flabel" for="tanggalPengajuan">Tanggal pengajuan</label>
+            <input type="date" id="tanggalPengajuan" name="tanggalPengajuan">
+          </div>
+          <div class="field" data-field="whatsapp">
+            <label class="flabel" for="whatsapp">No. WhatsApp aktif <span class="req">*</span></label>
+            <input type="tel" id="whatsapp" name="whatsapp" placeholder="Contoh: 0812 3456 7890" autocomplete="tel" inputmode="tel" required>
+            <p class="hint">Nomor yang aktif untuk konfirmasi dan kabar perkembangan.</p>
+            <p class="err">No. WhatsApp wajib diisi dengan nomor yang valid.</p>
+          </div>
+          <div class="field" data-field="email">
+            <label class="flabel" for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="nama@email.com" autocomplete="email" inputmode="email">
+            <p class="err">Format email belum benar. Periksa kembali, atau kosongkan bila tidak ada.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Identitas & tampilan -->
+      <section class="card" aria-labelledby="h-seksi2">
+        <div class="sec-head">
+          <div class="sec-num" aria-hidden="true">2</div>
+          <div>
+            <h2 id="h-seksi2">Identitas &amp; tampilan</h2>
+            <p>Nama, warna, logo, dan gaya tampilan aplikasi yang diinginkan.</p>
+          </div>
+        </div>
+        <div class="sec-body grid">
+          <div class="field" data-field="namaAplikasi">
+            <label class="flabel" for="namaAplikasi">Nama aplikasi <span class="req">*</span></label>
+            <input type="text" id="namaAplikasi" name="namaAplikasi" value="Ticketing Amanah" required>
+            <p class="err">Nama aplikasi wajib diisi.</p>
+          </div>
+          <div class="field">
+            <label class="flabel" for="tagline">Tagline / slogan</label>
+            <input type="text" id="tagline" name="tagline" placeholder="Contoh: Pesan tiket acara dengan amanah">
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="warnaUtama">Warna utama</label>
+            <input type="text" id="warnaUtama" name="warnaUtama" value="Hijau emerald" placeholder="Nama warna, contoh: Hijau emerald">
+          </div>
+          <div class="field">
+            <label class="flabel" for="kodeWarnaUtama">Kode warna utama</label>
+            <div class="color-row">
+              <input type="color" id="pickerUtama" value="#0b5d4c" aria-label="Pilih warna utama">
+              <input type="text" id="kodeWarnaUtama" name="kodeWarnaUtama" value="#0B5D4C" spellcheck="false">
+            </div>
+            <p class="swatch-note"><span class="dot" id="dotUtama" style="background:#0B5D4C"></span>Klik kotak warna untuk memilih, atau ketik kode hex-nya.</p>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="warnaPendukung">Warna pendukung</label>
+            <input type="text" id="warnaPendukung" name="warnaPendukung" value="Emas / kuning kunyit" placeholder="Nama warna, contoh: Emas">
+          </div>
+          <div class="field">
+            <label class="flabel" for="kodeWarnaPendukung">Kode warna pendukung</label>
+            <div class="color-row">
+              <input type="color" id="pickerPendukung" value="#d99a26" aria-label="Pilih warna pendukung">
+              <input type="text" id="kodeWarnaPendukung" name="kodeWarnaPendukung" value="#D99A26" spellcheck="false">
+            </div>
+            <p class="swatch-note"><span class="dot" id="dotPendukung" style="background:#D99A26"></span>Warna aksen untuk tombol dan penanda penting.</p>
+          </div>
+
+          <fieldset class="field full">
+            <legend class="flabel">Logo aplikasi</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="logo" value="Sudah ada logo, pakai yang ada"><span class="ct">Sudah ada logo<span class="cd">Pakai logo yang sudah dimiliki</span></span></label>
+              <label class="choice"><input type="radio" name="logo" value="Buatkan logo baru"><span class="ct">Buatkan logo baru<span class="cd">Dibuatkan dari awal untuk aplikasi ini</span></span></label>
+              <label class="choice"><input type="radio" name="logo" value="Logo teks saja"><span class="ct">Logo teks saja<span class="cd">Nama aplikasi sebagai logo, tanpa gambar</span></span></label>
+              <label class="choice"><input type="radio" name="logo" value="Belum ditentukan, diskusi dulu"><span class="ct">Belum ditentukan<span class="cd">Didiskusikan dulu sebelum diputuskan</span></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field full">
+            <legend class="flabel">Gaya tampilan</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="gaya" value="Modern minimalis"><span class="ct">Modern minimalis<span class="cd">Bersih, lega, dan sederhana</span></span></label>
+              <label class="choice"><input type="radio" name="gaya" value="Islami elegan"><span class="ct">Islami elegan<span class="cd">Nuansa Islami yang tenang dan rapi</span></span></label>
+              <label class="choice"><input type="radio" name="gaya" value="Ceria &amp; ramah"><span class="ct">Ceria &amp; ramah<span class="cd">Warna hangat dan terasa bersahabat</span></span></label>
+              <label class="choice"><input type="radio" name="gaya" value="Formal profesional"><span class="ct">Formal profesional<span class="cd">Serius dan terpercaya untuk instansi</span></span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- 3. Penyesuaian yang diminta -->
+      <section class="card" aria-labelledby="h-seksi3">
+        <div class="sec-head">
+          <div class="sec-num" aria-hidden="true">3</div>
+          <div>
+            <h2 id="h-seksi3">Penyesuaian yang diminta</h2>
+            <p>Pilih kategori yang ingin disesuaikan <span class="req">*</span>, lalu jelaskan detailnya pada kotak yang muncul. Boleh pilih lebih dari satu.</p>
+          </div>
+        </div>
+        <div class="sec-body">
+          <fieldset id="kategoriFieldset">
+            <legend class="flabel sr-only">Kategori penyesuaian</legend>
+            <div id="kategoriList"></div>
+            <p class="err" id="kategoriErr">Pilih minimal satu kategori penyesuaian.</p>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- 4. Operasional tiket -->
+      <section class="card" aria-labelledby="h-seksi4">
+        <div class="sec-head">
+          <div class="sec-num" aria-hidden="true">4</div>
+          <div>
+            <h2 id="h-seksi4">Operasional tiket</h2>
+            <p>Bagaimana tiket dijual, dibayar, dan diperiksa saat acara berlangsung.</p>
+          </div>
+        </div>
+        <div class="sec-body grid">
+          <div class="field full">
+            <label class="flabel" for="contohTiket">Contoh jenis tiket &amp; harganya</label>
+            <textarea id="contohTiket" name="contohTiket" placeholder="Contoh:&#10;Reguler — Rp50.000&#10;VIP — Rp150.000&#10;Gratis (undangan) — Rp0"></textarea>
+            <p class="hint">Tulis satu jenis tiket per baris, beserta harganya.</p>
+          </div>
+
+          <fieldset class="field full">
+            <legend class="flabel">Metode pembayaran</legend>
+            <p class="hint" style="margin-top:2px">Boleh pilih lebih dari satu.</p>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="metode" value="QRIS"><span class="ct">QRIS<span class="cd">Scan kode QR dari aplikasi pembayaran apa pun</span></span></label>
+              <label class="choice"><input type="checkbox" name="metode" value="Transfer bank"><span class="ct">Transfer bank<span class="cd">Pembeli transfer lalu konfirmasi</span></span></label>
+              <label class="choice"><input type="checkbox" name="metode" value="E-wallet (DANA / OVO / GoPay)"><span class="ct">E-wallet<span class="cd">DANA, OVO, GoPay, dan sejenisnya</span></span></label>
+              <label class="choice"><input type="checkbox" name="metode" value="Tunai / bayar di tempat"><span class="ct">Tunai / bayar di tempat<span class="cd">Dibayar langsung saat acara</span></span></label>
+              <label class="choice"><input type="checkbox" name="metode" value="Kartu debit / kredit"><span class="ct">Kartu debit / kredit<span class="cd">Pembayaran dengan kartu</span></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field full">
+            <legend class="flabel">Cara check-in</legend>
+            <p class="hint" style="margin-top:2px">Boleh pilih lebih dari satu.</p>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="checkin" value="Scan QR code e-tiket"><span class="ct">Scan QR code e-tiket<span class="cd">Petugas memindai QR pada tiket pembeli</span></span></label>
+              <label class="choice"><input type="checkbox" name="checkin" value="Input kode tiket"><span class="ct">Input kode tiket<span class="cd">Petugas mengetik kode pada tiket</span></span></label>
+              <label class="choice"><input type="checkbox" name="checkin" value="Cek daftar nama manual"><span class="ct">Cek daftar nama manual<span class="cd">Nama dicocokkan pada daftar peserta</span></span></label>
+              <label class="choice"><input type="checkbox" name="checkin" value="Kombinasi QR + manual"><span class="ct">Kombinasi QR + manual<span class="cd">QR sebagai utama, manual sebagai cadangan</span></span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="flabel" for="bahasa">Bahasa aplikasi</label>
+            <select id="bahasa" name="bahasa">
+              <option value="Bahasa Indonesia" selected>Bahasa Indonesia</option>
+              <option value="Bahasa Inggris">Bahasa Inggris</option>
+              <option value="Bahasa Indonesia &amp; Inggris">Bahasa Indonesia &amp; Inggris</option>
+              <option value="Bahasa Indonesia &amp; bahasa daerah">Bahasa Indonesia &amp; bahasa daerah</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="flabel" for="platform">Platform aplikasi</label>
+            <select id="platform" name="platform">
+              <option value="" selected>— Pilih platform —</option>
+              <option value="Web (browser HP &amp; komputer)">Web (browser HP &amp; komputer)</option>
+              <option value="Android">Android</option>
+              <option value="iOS (iPhone)">iOS (iPhone)</option>
+              <option value="Android &amp; iOS">Android &amp; iOS</option>
+              <option value="Web, Android &amp; iOS">Web, Android &amp; iOS</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Prioritas & waktu -->
+      <section class="card" aria-labelledby="h-seksi5">
+        <div class="sec-head">
+          <div class="sec-num" aria-hidden="true">5</div>
+          <div>
+            <h2 id="h-seksi5">Prioritas &amp; waktu</h2>
+            <p>Seberapa mendesak penyesuaian ini, dan kapan aplikasi akan dipakai.</p>
+          </div>
+        </div>
+        <div class="sec-body grid">
+          <fieldset class="field full">
+            <legend class="flabel">Tingkat urgensi</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="urgensi" value="Rendah — tidak mendesak"><span class="ct">Rendah<span class="cd">Tidak mendesak, mengikuti antrean</span></span></label>
+              <label class="choice"><input type="radio" name="urgensi" value="Sedang"><span class="ct">Sedang<span class="cd">Perlu dikerjakan dalam waktu dekat</span></span></label>
+              <label class="choice"><input type="radio" name="urgensi" value="Tinggi — mendesak"><span class="ct">Tinggi<span class="cd">Mendesak, acara sudah dekat</span></span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="flabel" for="targetSelesai">Target selesai</label>
+            <input type="date" id="targetSelesai" name="targetSelesai">
+            <p class="hint">Tanggal aplikasi diharapkan sudah siap dipakai.</p>
+          </div>
+          <div class="field">
+            <label class="flabel" for="acaraTerdekat">Acara terdekat</label>
+            <input type="text" id="acaraTerdekat" name="acaraTerdekat" placeholder="Contoh: Kajian akbar, 20 Desember 2026">
+          </div>
+          <div class="field full">
+            <label class="flabel" for="tautanReferensi">Tautan referensi</label>
+            <input type="url" id="tautanReferensi" name="tautanReferensi" placeholder="https://… (contoh aplikasi atau tampilan yang disukai)" inputmode="url">
+          </div>
+          <div class="field full">
+            <label class="flabel" for="catatan">Catatan tambahan</label>
+            <textarea id="catatan" name="catatan" placeholder="Hal lain yang perlu diketahui terkait penyesuaian ini…"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <section class="actions" aria-labelledby="h-kirim">
+        <h2 id="h-kirim">Kirim pengajuan</h2>
+        <p>Periksa ringkasan pengajuan, lalu tekan tombol kirim. Isian Anda akan langsung terkirim dan tercatat.</p>
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="btnKirim">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="btnKirimText">Kirim pengajuan</span>
+          </button>
+          <button type="button" class="btn ghost" id="btnSalin">Salin ringkasan</button>
+          <button type="button" class="btn ghost" id="btnUnduh">Unduh sebagai .txt</button>
+        </div>
+        <p class="hint" id="copyNote" style="margin-top:12px" aria-live="polite"></p>
+      </section>
+
+    </div>
+
+    <aside class="summary" aria-labelledby="h-ringkasan">
+      <h2 id="h-ringkasan">Ringkasan pengajuan</h2>
+      <p class="sub">Terisi otomatis mengikuti isian Anda. Periksa sebelum mengirim.</p>
+      <div id="summaryBody"></div>
+    </aside>
+  </div>
+  </form>
+
+  <footer>Form Penyesuaian Aplikasi Ticketing Amanah</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WEBHOOK = "https://script.google.com/macros/s/AKfycbzblaNQtDpvz2OBnswlgaEbjE16mDzPZeBFt6i9NXLilyHRZdzLEOEou3pLyERifpgyUg/exec";
+
+  var KATEGORI = [
+    "Tampilan & branding",
+    "Jenis & kategori tiket",
+    "Harga & promo",
+    "Pembayaran",
+    "Pemesanan & e-tiket",
+    "Check-in / QR code",
+    "Pengguna & hak akses",
+    "Notifikasi",
+    "Laporan & rekap",
+    "Integrasi layanan lain",
+    "Lainnya"
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var el=$(id); return el ? el.value.trim() : ""; }
+  function radioVal(name){
+    var el=document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : "";
+  }
+  function checkVals(name){
+    var out=[], els=document.querySelectorAll('input[name="'+name+'"]:checked');
+    for(var i=0;i<els.length;i++) out.push(els[i].value);
+    return out;
+  }
+
+  /* Build category checkboxes + detail textareas */
+  var list = $("kategoriList");
+  KATEGORI.forEach(function(kat, i){
+    var wrap=document.createElement("div");
+    wrap.className="cat";
+    var cbId="kat-"+i, taId="detail-"+i;
+    wrap.innerHTML =
+      '<label for="'+cbId+'"><input type="checkbox" id="'+cbId+'" name="kategori" value="">'+
+      '<span></span></label>'+
+      '<div class="detail"><label for="'+taId+'"></label>'+
+      '<textarea id="'+taId+'" placeholder="Jelaskan penyesuaian yang diinginkan pada bagian ini…"></textarea></div>';
+    var cb=wrap.querySelector("input");
+    cb.value=kat;
+    wrap.querySelector("label span").textContent=kat;
+    wrap.querySelector(".detail label").textContent="Detail: "+kat;
+    cb.addEventListener("change", function(){
+      wrap.classList.toggle("open", cb.checked);
+      if(cb.checked){ var ta=$(taId); if(ta) ta.focus({preventScroll:true}); }
+      update();
+    });
+    list.appendChild(wrap);
+  });
+
+  function selectedKategori(){ return checkVals("kategori"); }
+  function detailFor(kat){
+    var idx=KATEGORI.indexOf(kat);
+    if(idx<0) return "";
+    if(selectedKategori().indexOf(kat)<0) return "";
+    return val("detail-"+idx);
+  }
+
+  /* Default tanggal pengajuan = hari ini (Asia/Jakarta) */
+  function jakartaParts(){
+    var parts=new Intl.DateTimeFormat("en-GB",{
+      timeZone:"Asia/Jakarta", year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false
+    }).formatToParts(new Date());
+    var m={};
+    parts.forEach(function(p){ m[p.type]=p.value; });
+    if(m.hour==="24") m.hour="00";
+    return m;
+  }
+  (function(){
+    var p=jakartaParts();
+    $("tanggalPengajuan").value=p.year+"-"+p.month+"-"+p.day;
+  })();
+
+  function tanggalKirim(){
+    var p=jakartaParts();
+    return p.year+"-"+p.month+"-"+p.day+" "+p.hour+":"+p.minute+":"+p.second;
+  }
+
+  /* Color picker <-> hex sync */
+  function syncColor(pickerId, textId, dotId){
+    var picker=$(pickerId), text=$(textId), dot=$(dotId);
+    picker.addEventListener("input", function(){
+      text.value=picker.value.toUpperCase();
+      dot.style.background=picker.value;
+      update();
+    });
+    text.addEventListener("input", function(){
+      var v=text.value.trim();
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){ picker.value=v; dot.style.background=v; }
+      update();
+    });
+    text.addEventListener("blur", function(){
+      var v=text.value.trim();
+      if(/^[0-9a-fA-F]{6}$/.test(v)) text.value="#"+v.toUpperCase();
+      else if(/^#[0-9a-fA-F]{6}$/.test(v)) text.value=v.toUpperCase();
+      update();
+    });
+  }
+  syncColor("pickerUtama","kodeWarnaUtama","dotUtama");
+  syncColor("pickerPendukung","kodeWarnaPendukung","dotPendukung");
+
+  /* Collect data — keys must match Sheet columns exactly */
+  function collect(){
+    var data={};
+    data["Tanggal Kirim"]=tanggalKirim();
+    data["Nama pemohon"]=val("namaPemohon");
+    data["Jabatan / peran"]=val("jabatan");
+    data["Instansi / usaha"]=val("instansi");
+    data["Tanggal pengajuan"]=val("tanggalPengajuan");
+    data["No. WhatsApp"]=val("whatsapp");
+    data["Email"]=val("email");
+    data["Nama aplikasi"]=val("namaAplikasi");
+    data["Tagline / slogan"]=val("tagline");
+    data["Warna utama"]=val("warnaUtama");
+    data["Kode warna utama"]=val("kodeWarnaUtama").toUpperCase();
+    data["Warna pendukung"]=val("warnaPendukung");
+    data["Kode warna pendukung"]=val("kodeWarnaPendukung").toUpperCase();
+    data["Logo aplikasi"]=radioVal("logo");
+    data["Gaya tampilan"]=radioVal("gaya");
+    data["Kategori penyesuaian"]=selectedKategori().join(", ");
+    KATEGORI.forEach(function(kat){ data["Detail: "+kat]=detailFor(kat); });
+    data["Contoh jenis tiket & harga"]=val("contohTiket");
+    data["Metode pembayaran"]=checkVals("metode").join(", ");
+    data["Cara check-in"]=checkVals("checkin").join(", ");
+    data["Bahasa aplikasi"]=val("bahasa");
+    data["Platform aplikasi"]=val("platform");
+    data["Tingkat urgensi"]=radioVal("urgensi");
+    data["Target selesai"]=val("targetSelesai");
+    data["Acara terdekat"]=val("acaraTerdekat");
+    data["Tautan referensi"]=val("tautanReferensi");
+    data["Catatan tambahan"]=val("catatan");
+    return data;
+  }
+
+  /* Summary */
+  function summaryPairs(data){
+    var pairs=[];
+    Object.keys(data).forEach(function(k){
+      if(k==="Tanggal Kirim") return;
+      if(data[k]) pairs.push([k, data[k]]);
+    });
+    return pairs;
+  }
+  function renderSummary(data){
+    var body=$("summaryBody");
+    var pairs=summaryPairs(data);
+    if(!pairs.length){
+      body.innerHTML='<p class="sum-empty">Belum ada isian. Ringkasan akan muncul di sini.</p>';
+      return;
+    }
+    var html='<dl class="sum-list">';
+    pairs.forEach(function(p){
+      html+='<div class="sum-item"><dt>'+escapeHtml(p[0])+'</dt><dd>'+escapeHtml(p[1])+'</dd></div>';
+    });
+    html+='</dl>';
+    body.innerHTML=html;
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function summaryText(){
+    var data=collect();
+    var lines=["FORM PENYESUAIAN APLIKASI — TICKETING AMANAH",""];
+    Object.keys(data).forEach(function(k){
+      lines.push(k+": "+(data[k]||"-"));
+    });
+    return lines.join("\n");
+  }
+
+  /* Completeness */
+  function completeness(data){
+    var checks=[
+      data["Nama pemohon"], data["Jabatan / peran"], data["Instansi / usaha"],
+      data["Tanggal pengajuan"], data["No. WhatsApp"], data["Email"],
+      data["Nama aplikasi"], data["Tagline / slogan"],
+      data["Warna utama"], data["Kode warna utama"],
+      data["Warna pendukung"], data["Kode warna pendukung"],
+      data["Logo aplikasi"], data["Gaya tampilan"],
+      data["Kategori penyesuaian"], data["Contoh jenis tiket & harga"],
+      data["Metode pembayaran"], data["Cara check-in"],
+      data["Bahasa aplikasi"], data["Platform aplikasi"],
+      data["Tingkat urgensi"], data["Target selesai"],
+      data["Acara terdekat"], data["Tautan referensi"], data["Catatan tambahan"]
+    ];
+    var filled=checks.filter(function(v){ return !!v; }).length;
+    return {filled:filled, total:checks.length, pct:Math.round(filled/checks.length*100)};
+  }
+
+  function update(){
+    var data=collect();
+    renderSummary(data);
+    var c=completeness(data);
+    $("progressFill").style.width=c.pct+"%";
+    $("pctText").textContent=c.pct+"%";
+    $("progressBar").setAttribute("aria-valuenow", String(c.pct));
+    $("progressNote").textContent = c.pct===100
+      ? "Semua isian sudah lengkap. Silakan periksa ringkasan, lalu kirim pengajuan."
+      : c.filled+" dari "+c.total+" isian sudah terisi. Isian bertanda * wajib diisi sebelum mengirim.";
+  }
+
+  /* Validation */
+  function setInvalid(fieldName, bad){
+    var el=document.querySelector('[data-field="'+fieldName+'"]');
+    if(el) el.classList.toggle("invalid", !!bad);
+    return !bad;
+  }
+  function validate(){
+    var firstBad=null;
+    function track(ok, el){ if(!ok && !firstBad) firstBad=el; return ok; }
+
+    var okNama=setInvalid("namaPemohon", !val("namaPemohon"));
+    track(okNama, $("namaPemohon"));
+
+    var waDigits=val("whatsapp").replace(/\D/g,"");
+    var okWa=setInvalid("whatsapp", waDigits.length<9);
+    track(okWa, $("whatsapp"));
+
+    var email=val("email");
+    var okEmail=setInvalid("email", !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    track(okEmail, $("email"));
+
+    var okApp=setInvalid("namaAplikasi", !val("namaAplikasi"));
+    track(okApp, $("namaAplikasi"));
+
+    var okKat=selectedKategori().length>0;
+    $("kategoriFieldset").classList.toggle("invalid", !okKat);
+    track(okKat, $("kategoriList"));
+
+    var ok=okNama&&okWa&&okEmail&&okApp&&okKat;
+    return {ok:ok, firstBad:firstBad};
+  }
+
+  function showStatus(type, title, msg){
+    var box=$("statusBox");
+    box.className="status show "+type;
+    box.innerHTML="<strong></strong><p></p>";
+    box.querySelector("strong").textContent=title;
+    box.querySelector("p").textContent=msg;
+    box.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  function hideStatus(){ $("statusBox").className="status"; }
+
+  /* Live updates */
+  document.getElementById("mainForm").addEventListener("input", function(e){
+    var f=e.target.closest ? e.target.closest("[data-field]") : null;
+    if(f) f.classList.remove("invalid");
+    update();
+  });
+  document.getElementById("mainForm").addEventListener("change", update);
+
+  /* Copy + download backup */
+  $("btnSalin").addEventListener("click", function(){
+    var text=summaryText();
+    var note=$("copyNote");
+    function done(){ note.textContent="Ringkasan berhasil disalin. Silakan tempel di WhatsApp atau catatan Anda."; }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ note.textContent="Gagal menyalin otomatis. Gunakan tombol Unduh sebagai .txt."; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  $("btnUnduh").addEventListener("click", function(){
+    var blob=new Blob([summaryText()], {type:"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="pengajuan-penyesuaian-ticketing-amanah.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    $("copyNote").textContent="Ringkasan diunduh sebagai file .txt.";
+  });
+
+  /* Submit to Google Sheet webhook */
+  var sending=false;
+  document.getElementById("mainForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(sending) return;
+    hideStatus();
+    var v=validate();
+    if(!v.ok){
+      showStatus("bad","Ada isian wajib yang belum lengkap",
+        "Periksa kembali isian bertanda * yang ditandai merah, lalu tekan Kirim pengajuan lagi.");
+      if(v.firstBad) v.firstBad.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    sending=true;
+    var btn=$("btnKirim");
+    btn.disabled=true;
+    btn.classList.add("sending");
+    $("btnKirimText").textContent="Mengirim…";
+
+    var payload={form:"penyesuaian", data:collect()};
+
+    fetch(WEBHOOK, {
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    }).then(function(){
+      sending=false;
+      btn.disabled=false;
+      btn.classList.remove("sending");
+      $("btnKirimText").textContent="Kirim pengajuan lagi";
+      showStatus("ok","Pengajuan berhasil terkirim. Terima kasih, Bu Tya!",
+        "Isian penyesuaian aplikasi Ticketing Amanah sudah tercatat dan akan segera diproses. " +
+        "Bila ada tambahan atau perubahan, Anda bisa mengisi dan mengirim formulir ini lagi, " +
+        "atau menyampaikan lewat WhatsApp.");
+    }).catch(function(){
+      sending=false;
+      btn.disabled=false;
+      btn.classList.remove("sending");
+      $("btnKirimText").textContent="Kirim pengajuan";
+      showStatus("bad","Pengajuan belum terkirim",
+        "Koneksi internet tampaknya bermasalah. Periksa koneksi Anda, lalu tekan Kirim pengajuan lagi. " +
+        "Sebagai cadangan, gunakan tombol Salin ringkasan atau Unduh sebagai .txt, lalu kirimkan lewat WhatsApp.");
+    });
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
